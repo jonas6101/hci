@@ -62,6 +62,9 @@
 }
 
 /* ───────────── Base ───────────── */
+.a-app {
+  display: contents;
+}
 html,
 body {
   margin: 0;
@@ -1276,8 +1279,7 @@ body {
   background: color-mix(in srgb, var(--bg) 72%, transparent);
   animation: a-fade 0.2s;
 }
-.a-sheet,
-.a-intro {
+.a-sheet {
   max-height: 100%;
   overflow-y: auto;
   border: 1px solid var(--text);
@@ -1296,8 +1298,7 @@ body {
   padding-bottom: 8px;
   border-bottom: 1px dashed var(--rule);
 }
-.a-sheet-head h2,
-.a-intro h2 {
+.a-sheet-head h2 {
   font-weight: 700;
 }
 .a-sheet-head .a-icon {
@@ -1334,37 +1335,6 @@ body {
   margin-top: 14px;
   padding-top: 8px;
   border-top: 1px dashed var(--rule);
-}
-.a-intro {
-  width: min(100%, 66ch);
-  padding: 16px 3ch 18px;
-}
-.a-intro h2 {
-  margin: 4px 0 12px;
-  font-size: 20px;
-  line-height: 28px;
-}
-.a-intro p + p {
-  margin-top: 10px;
-}
-.a-intro-modes {
-  margin: 0 0 12px;
-  padding: 0;
-  list-style: none;
-}
-.a-intro-modes li {
-  display: grid;
-  grid-template-columns: 2ch 15ch minmax(0, 1fr);
-}
-.a-intro-acts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 1ch;
-  margin-top: 14px;
-}
-.a-intro-acts .a-k + .a-btn {
-  margin-left: 2ch;
 }
 
 /* Toast */

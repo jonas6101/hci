@@ -10,6 +10,7 @@ import { Modeline } from './Modeline';
 import { Pane } from './Pane';
 import { Transcript } from './Transcript';
 import { G, UiProvider, typing, useUi } from './ui';
+import { Welcome } from './Welcome';
 import './ascii.css';
 
 /**
@@ -38,7 +39,7 @@ function Shell() {
   // Global keys (when no text field has focus). Overlays handle their own keys first.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (state.onboarding || typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
       const stops = TIME_TICKS.map((t) => t.days);
       const key = e.key;
       if (key === '/') ui.fill('/');
@@ -57,23 +58,27 @@ function Shell() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [ui, state.forest.open, dispatch]);
+  }, [ui, state.forest.open, state.onboarding, dispatch]);
 
   return (
     <div className="ascii">
-      <TopLine />
-      <div className="a-main">
-        <main className="a-chat" aria-label="Conversation">
-          <Transcript />
-          <Composer />
-        </main>
-        {state.panelOpen && <Pane />}
-        {state.forest.open && <Forest />}
+      {/* While the welcome screen is up, the chat is behind it and out of reach. */}
+      <div className="a-app" inert={state.onboarding}>
+        <TopLine />
+        <div className="a-main">
+          <main className="a-chat" aria-label="Conversation">
+            <Transcript />
+            <Composer />
+          </main>
+          {state.panelOpen && <Pane />}
+          {state.forest.open && <Forest />}
+        </div>
+        <Modeline />
       </div>
-      <Modeline />
       <Links />
       <Concepts />
       <Toast />
+      {state.onboarding && <Welcome />}
     </div>
   );
 }

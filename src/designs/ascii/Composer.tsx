@@ -266,7 +266,7 @@ function useCommands(): Cmd[] {
         run: () => (dispatch({ type: 'reset', empty: true }), ui.setDays(0), toast('empty chat: watch the tree grow from a seed')),
       },
       { name: 'concepts', desc: 'the interaction ideas in this design', run: () => ui.setSheet('concepts') },
-      { name: 'intro', desc: 'replay the introduction', run: () => dispatch({ type: 'onboarding', open: true }) },
+      { name: 'welcome', desc: 'back to the welcome screen: the research and the concepts', run: () => dispatch({ type: 'onboarding', open: true }) },
     ] satisfies Cmd[];
   }, [state.settings, state.messages, dispatch, send, toast, ui]);
 }

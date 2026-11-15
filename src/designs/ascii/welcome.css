@@ -1,0 +1,625 @@
+/* ───────────────────────── Welcome: landing in a forest ─────────────────────────
+ * Same tokens and grid as the rest of the ASCII design; classes are prefixed `aw-`.
+ * Depth is carried by type size, ink and motion: the nearer a layer, the bigger, darker and
+ * more it moves (--pz). Colour is still only meaning: the glyph leaves are the only colour.
+ */
+.aw {
+  --aw-near: color-mix(in srgb, var(--text-3) 78%, var(--bg));
+  --aw-soil: color-mix(in srgb, var(--surface-2) 65%, var(--bg));
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--bg);
+  outline: none;
+}
+
+/* ───────────── Scene ───────────── */
+.aw-hero {
+  position: relative;
+  height: max(100vh, 720px);
+  height: max(100svh, 720px);
+  overflow: hidden;
+}
+.aw-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  translate: calc(var(--px, 0) * var(--pz, 0) * -1px) calc(var(--py, 0) * var(--pz, 0) * -0.4px);
+  transition: translate 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.aw-pre {
+  position: absolute;
+  left: 0;
+  margin: 0;
+  font: inherit;
+  white-space: pre;
+}
+.aw-far {
+  font-size: 10px;
+  line-height: 11px;
+  color: var(--bark);
+}
+.aw-floor {
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--bark);
+}
+.aw-near {
+  font-size: 16px;
+  line-height: 18px;
+  color: var(--aw-near);
+}
+.aw-path {
+  color: var(--bark-strong);
+}
+.aw-near-art {
+  top: auto;
+  bottom: 0;
+}
+
+/* Sky: birds by day, stars by night */
+.aw-star {
+  position: absolute;
+  display: none;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-3);
+  animation: aw-twinkle 5s ease-in-out infinite alternate;
+}
+.aw-bird {
+  position: absolute;
+  left: 0;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-3);
+  translate: -6vw 0;
+  animation: aw-fly 36s linear both paused;
+}
+.aw-bird::after {
+  content: 'v';
+  display: inline-block;
+  animation: aw-flap 0.55s steps(1) infinite;
+}
+.aw:not([data-phase='landing']) .aw-bird {
+  animation-play-state: running;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .aw-star {
+    display: block;
+  }
+  :root:not([data-theme='light']) .aw-bird {
+    display: none;
+  }
+}
+:root[data-theme='dark'] .aw-star {
+  display: block;
+}
+:root[data-theme='dark'] .aw-bird {
+  display: none;
+}
+
+/* Your chats on the horizon */
+.aw-tree {
+  position: absolute;
+  width: 15ch;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.25s;
+}
+.aw-tree > span,
+.aw-tree-leaf {
+  position: absolute;
+}
+.aw-tree.back {
+  opacity: 0.6;
+}
+.aw-tree.back:hover {
+  opacity: 1;
+}
+.aw-crown {
+  left: 0;
+  top: 0;
+  width: 15ch;
+  transform-origin: 50% 100%;
+  animation: aw-sway var(--sd, 6s) ease-in-out infinite alternate;
+}
+.aw-tree-leaf {
+  /* Two cells of paper behind each leaf, so a crown hides the treeline behind it. */
+  width: 2ch;
+  margin-left: -0.5ch;
+  text-align: center;
+  background: var(--bg);
+}
+.aw-tree-wood {
+  left: 7ch;
+  color: var(--bark-strong);
+}
+.aw-tree-base {
+  left: 6ch;
+  color: var(--bark-strong);
+}
+.aw-tree-label {
+  left: 7.5ch;
+  translate: -50% 0;
+  padding: 0 1ch;
+  background: var(--bg);
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--text-2);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.aw-tree:hover .aw-tree-label,
+.aw-tree.live .aw-tree-label {
+  opacity: 1;
+}
+
+/* Falling leaves */
+.aw-leaves {
+  z-index: 1;
+}
+.aw-leaf {
+  position: absolute;
+  font-size: 15px;
+  line-height: 1;
+  animation: aw-fall 10s ease-in-out both;
+}
+
+/* ───────────── Copy ───────────── */
+.aw-copy {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 13%;
+  width: min(68ch, calc(100% - 32px));
+  translate: -50% 0;
+  text-align: center;
+}
+.aw-copy::before {
+  /* A clearing: keeps the drawing from crowding the words without drawing a box. */
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -28px -8ch -20px;
+  background: radial-gradient(closest-side, var(--bg) 55%, transparent);
+  pointer-events: none;
+}
+.aw-kicker {
+  color: var(--text-3);
+}
+.aw-title {
+  margin: 8px 0 6px;
+  font-size: clamp(52px, 8vw, 76px);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.aw-q {
+  margin-bottom: 14px;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.aw-lede {
+  max-width: 60ch;
+  margin: 0 auto 12px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.aw-legend {
+  margin-bottom: 14px;
+  color: var(--text-3);
+}
+.aw-legend > span {
+  margin-left: 1.2ch;
+  white-space: nowrap;
+}
+.aw-legend .a-g {
+  margin-right: 0.6ch;
+}
+.aw-process {
+  margin-bottom: 20px;
+}
+.aw-process button {
+  color: var(--text-2);
+  text-decoration: underline dotted var(--text-3);
+  text-underline-offset: 4px;
+}
+.aw-process button:hover {
+  color: var(--text);
+  text-decoration-style: solid;
+}
+.aw-arrow {
+  color: var(--text-3);
+}
+.aw-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 8px 1ch;
+}
+.aw-cta {
+  padding: 3px 1.5ch;
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--text);
+  box-shadow: 3px 3px 0 var(--rule);
+  transition:
+    translate 0.15s var(--ease),
+    box-shadow 0.15s var(--ease);
+}
+.aw-cta:hover {
+  translate: -1px -1px;
+  box-shadow: 4px 4px 0 var(--rule);
+}
+.aw-cta:active {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--rule);
+}
+.aw-cue {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  padding: 0 1ch;
+  color: var(--text-2);
+  background: var(--bg);
+  white-space: nowrap;
+}
+.aw-cue:hover {
+  color: var(--text);
+}
+.aw-cue span {
+  display: inline-block;
+  animation: aw-bob 1.6s ease-in-out 3.2s 3;
+}
+
+/* Landing: the words arrive once the ground is under your feet */
+.aw[data-phase='landing'] .aw-copy > *,
+.aw[data-phase='landing'] .aw-cue {
+  animation: aw-rise 0.7s var(--ease) backwards;
+}
+.aw[data-phase='landing'] .aw-copy > :nth-child(1) {
+  animation-delay: 1.05s;
+}
+.aw[data-phase='landing'] .aw-copy > :nth-child(2) {
+  animation-delay: 1.15s;
+}
+.aw[data-phase='landing'] .aw-copy > :nth-child(3) {
+  animation-delay: 1.5s;
+}
+.aw[data-phase='landing'] .aw-copy > :nth-child(4) {
+  animation-delay: 1.62s;
+}
+.aw[data-phase='landing'] .aw-copy > :nth-child(5) {
+  animation-delay: 1.74s;
+}
+.aw[data-phase='landing'] .aw-copy > :nth-child(6) {
+  animation-delay: 1.86s;
+}
+.aw[data-phase='landing'] .aw-copy > :nth-child(7) {
+  animation-delay: 1.98s;
+}
+.aw[data-phase='landing'] .aw-cue {
+  animation-delay: 2.3s;
+}
+.aw[data-phase='leaving'] .aw-copy,
+.aw[data-phase='leaving'] .aw-cue {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+/* Bar that follows you down the page */
+.aw-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 36px;
+  margin-bottom: -36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2ch;
+  padding: 0 16px;
+  background: var(--bg);
+  border-bottom: 1px dashed var(--rule);
+  opacity: 0;
+  translate: 0 -100%;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    translate 0.25s var(--ease);
+}
+.aw-bar.show {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+.aw-bar .aw-cta {
+  padding: 1px 1.5ch;
+  box-shadow: none;
+}
+
+/* ───────────── Sections ───────────── */
+.aw-sec {
+  padding: 72px 16px 80px;
+}
+.aw-sec-in {
+  margin: 0 auto;
+  max-width: 100%;
+}
+.aw-soil {
+  background: var(--aw-soil);
+  border-top: 1px solid var(--bark);
+}
+.aw-eyebrow {
+  color: var(--text-3);
+}
+.aw-sec h2 {
+  margin: 2px 0 8px;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+}
+.aw-sec-lede {
+  max-width: 70ch;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-2);
+}
+
+/* Roots → insights */
+.aw-roots {
+  margin: 28px 0 0;
+  font: inherit;
+  /* The font's own line box, so box-drawing strokes join without gaps. */
+  line-height: 1.32;
+  white-space: pre;
+  color: var(--bark-strong);
+}
+.aw-roots span {
+  transition: color 0.2s;
+}
+.aw-roots .soil {
+  color: var(--bark);
+}
+.aw-roots .on {
+  color: var(--text);
+}
+.aw-insights {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aw-insights.wide {
+  display: grid;
+}
+.aw-insights li {
+  transition: opacity 0.2s;
+}
+.aw-insights:has(li.on) li:not(.on),
+.aw-concepts:has(.on) .aw-concept:not(.on) {
+  opacity: 0.45;
+}
+.aw-ins-n {
+  color: var(--text-3);
+}
+.aw-insights h3 {
+  margin: 0 0 4px;
+  font-size: inherit;
+  font-weight: 700;
+}
+.aw-ins-body {
+  margin-bottom: 6px;
+  color: var(--text-2);
+}
+.aw-ins-grew {
+  color: var(--text-2);
+}
+.aw-ins-grew .on {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.aw-insights.narrow {
+  margin-top: 24px;
+}
+.aw-insights.narrow li {
+  position: relative;
+  padding: 0 0 20px 5ch;
+}
+.aw-insights.narrow li::before {
+  content: '├──';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--bark-strong);
+}
+.aw-insights.narrow li:last-child::before {
+  content: '╰──';
+}
+.aw-insights.narrow li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(0.5ch - 0.5px);
+  top: 20px;
+  bottom: 0;
+  border-left: 1px solid var(--bark-strong);
+}
+
+/* Concepts */
+.aw-concepts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 44ch), 1fr));
+  gap: 4px 3ch;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.aw-concept {
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr) auto;
+  column-gap: 1ch;
+  width: 100%;
+  padding: 6px 1ch;
+  border: 1px solid transparent;
+  transition:
+    opacity 0.2s,
+    background 0.15s;
+}
+.aw-concept:hover,
+.aw-concept.on {
+  background: var(--surface);
+  border-color: var(--rule);
+}
+.aw-c-n {
+  grid-row: span 2;
+  color: var(--text-3);
+}
+.aw-c-name {
+  font-weight: 700;
+}
+.aw-c-try {
+  color: var(--you);
+  opacity: 0;
+}
+.aw-concept:hover .aw-c-try,
+.aw-concept:focus-visible .aw-c-try {
+  opacity: 1;
+}
+.aw-c-p {
+  grid-column: 2 / -1;
+  color: var(--text-3);
+}
+
+.aw-outro {
+  border-top: 1px dashed var(--rule);
+}
+.aw-outro .aw-sec {
+  padding: 40px 16px 56px;
+  text-align: center;
+}
+.aw-outro .aw-acts {
+  margin-bottom: 14px;
+}
+.aw-outro p:not(.aw-acts) {
+  max-width: 72ch;
+  margin: 0 auto;
+}
+.aw-or {
+  margin-left: 2ch;
+}
+
+/* ───────────── Small screens ───────────── */
+@media (max-width: 640px) {
+  /* Words stack taller on a phone, so the forest stands a little lower. */
+  .aw-hero {
+    height: max(100vh, 800px);
+    height: max(100svh, 800px);
+  }
+  .aw-copy {
+    top: 15%;
+  }
+  .aw-q {
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .aw-lede {
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .aw-bar > span:first-child .a-dim {
+    display: none;
+  }
+  .aw-sec {
+    padding: 56px 16px 64px;
+  }
+  .aw-or {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+/* ───────────── Motion ───────────── */
+@keyframes aw-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes aw-sway {
+  from {
+    rotate: -1.2deg;
+  }
+  to {
+    rotate: 1.2deg;
+  }
+}
+@keyframes aw-fall {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  20% {
+    translate: var(--sway) calc(var(--fall) * 0.2);
+  }
+  40% {
+    translate: calc(var(--sway) * -0.7) calc(var(--fall) * 0.42);
+  }
+  60% {
+    translate: calc(var(--sway) * 0.8) calc(var(--fall) * 0.64);
+  }
+  80% {
+    translate: calc(var(--sway) * -0.3) calc(var(--fall) * 0.86);
+  }
+  88% {
+    translate: 0 var(--fall);
+    rotate: var(--spin);
+    opacity: 1;
+  }
+  100% {
+    translate: 0 var(--fall);
+    rotate: var(--spin);
+    opacity: 0;
+  }
+}
+@keyframes aw-fly {
+  from {
+    translate: -6vw 0;
+  }
+  50% {
+    translate: 50vw -12px;
+  }
+  to {
+    translate: 106vw 4px;
+  }
+}
+@keyframes aw-flap {
+  50% {
+    scale: 1 0.35;
+  }
+}
+@keyframes aw-twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+@keyframes aw-bob {
+  50% {
+    translate: 0 4px;
+  }
+}

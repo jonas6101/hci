@@ -18,7 +18,15 @@ Arbor comes in several design styles that share one core: the conversation, the 
 
 To add a style, create `src/designs/<name>/App.tsx` (default export, reads `useStore()`), add it to `DESIGNS` in `src/App.tsx` and to the `Design` type in `src/lib/types.ts`. Prefix its CSS classes so styles never collide.
 
-### Interaction concepts in the ASCII style
+### Welcome screen (ASCII style)
+
+The front door, made for presenting Arbor as a portfolio piece: you *land in a forest*. The camera starts above the canopy and descends through it, each depth layer rising at its own speed, so parallax tells you how far away things are. You end up on the forest floor in front of this chat's tree (*you are here*). The trees on the horizon are your other chats, drawn the way the forest view draws them. Glyph leaves drift down from the canopy, and moving the mouse shifts the layers by depth. Any key skips the descent.
+
+Below the ground are the **roots**: the user research and the four insights the design grew from, each linked to the concepts it led to. Below those are the **10 HCI concepts**, shown as name and principle only; their full explanations stay in the app (`?`). Hovering an insight lights up its concepts and its root, and hovering a concept lights up its insights (brushing & linking). Click a concept to land right in a demo of it, or click a tree on the horizon to open that chat in the forest. **Enter the forest** (`↵`) walks you into your tree, which becomes the chat.
+
+The welcome shows once per browser session. Bring it back with `/welcome`, the *welcome* button in settings, or `?intro=1`. The research copy lives in `src/data/research.ts`.
+
+
 
 Press `?` in the app for the same list, each with a *try it* button that sets up the demo.
 
@@ -53,7 +61,7 @@ One-time setup: in the GitHub repo, go to **Settings → Pages** and set **Sourc
 
 ## Demo script, ASCII style (≈ 3 minutes)
 
-1. **Intro**: one screen explains the glyphs. `?` opens the concept list at any time.
+1. **Welcome**: land in the forest. Scroll down for the research roots and the 10 concepts, then press ↵ to walk into the chat. `?` opens the full concept list at any time.
 2. **Lint**: press `tab` for *"Write me a summary of backpropagation…"*. The words *write* and *summary* get a wavy underline with the reasons below, the modeline says `○ DELEGATING`, and the squirrel holds a hollow acorn.
 3. **Predict → reveal**: press ↵. The answer arrives veiled and the squirrel lifts its acorn. Type a hunch (*"it goes backwards with the chain rule"*) and press ↵: the answer decodes, the words you had light up, and the *Backpropagation* leaf grows half-filled.
 4. **Retrieve**: `/quiz loss` (or press `q` on a leaf), then answer in your own words. The leaf fills.
@@ -77,7 +85,7 @@ One-time setup: in the GitHub repo, go to **Settings → Pages** and set **Sourc
 
 | Parameter | Effect |
 |---|---|
-| `?intro=0` / `?intro=1` | skip / force the onboarding |
+| `?intro=0` / `?intro=1` | skip / force the welcome screen (ASCII) or the onboarding (classic). Otherwise it shows once per browser session |
 | `?empty=1` | start from an empty chat (the tree grows from a seed) |
 | `?nudge=off\|gentle\|active` | nudge level |
 | `?arbor=off` | extension paused (baseline condition for A/B tests) |
@@ -95,6 +103,7 @@ Example baseline vs. treatment: `/?intro=0&arbor=off` and `/?intro=0&nudge=activ
 | What | File |
 |---|---|
 | Scripted answers, concepts, demo prompts, seed conversation | `src/data/scenario.ts` |
+| Research method, insights and which concepts each one led to (welcome screen) | `src/data/research.ts` |
 | Past conversations (the rest of the forest), groves, sidebar | `src/data/forest.ts` |
 | Classification rules ("who's thinking"), their explanations and the words they point at | `src/lib/classify.ts` |
 | Assistant behaviour (hint / quiz / feedback / full answer) | `src/lib/engine.ts` |
@@ -102,6 +111,7 @@ Example baseline vs. treatment: `/?intro=0&arbor=off` and `/?intro=0&nudge=activ
 | ASCII tree: layout (tree and outline), then drawing and motion | `src/lib/asciiTree.ts`, `src/shared/AsciiTreeView.tsx`, `src/shared/ascii-tree.css` |
 | ASCII style: colours, type, dark mode | tokens at the top of `src/designs/ascii/ascii.css` |
 | ASCII style: the interaction concepts and their *try it* actions | `src/designs/ascii/Concepts.tsx` |
+| ASCII style: welcome screen (copy, landing, roots) and the forest it draws | `src/designs/ascii/Welcome.tsx`, `src/designs/ascii/forestScene.ts`, `welcome.css` |
 | ASCII style: slash commands | `useCommands()` in `src/designs/ascii/Composer.tsx` |
 | ASCII style: squirrel drawing and what it says | `src/designs/ascii/Squirrel.tsx`, `Companion` in `src/designs/ascii/Pane.tsx` |
 | Classic style: colours, typography, dark mode | tokens at the top of `src/designs/classic/styles.css` |
@@ -147,6 +157,7 @@ src/
   data/
     scenario.ts           live conversation script
     forest.ts             past trees
+    research.ts           the research behind the design, for the welcome screen
   shared/
     AsciiTreeView.tsx     the animated ASCII tree (ASCII style; kept here so other styles can reuse it)
   designs/
@@ -158,7 +169,9 @@ src/
       Forest.tsx          semantic zoom: forest of glyph crowns, roots, tree detail
       Links.tsx           drawn links between messages and leaves
       Modeline.tsx        status bar: mode + the keys that work now
-      Concepts.tsx        interaction concepts sheet and intro
+      Concepts.tsx        interaction concepts sheet
+      Welcome.tsx         welcome screen: landing in a forest, research roots, concepts
+      forestScene.ts      the welcome forest drawn on character grids (seeded)
       Squirrel.tsx, Md.tsx, ui.tsx, ascii.css
     classic/
       App.tsx, styles.css

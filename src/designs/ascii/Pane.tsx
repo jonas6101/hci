@@ -496,7 +496,7 @@ function Settings({ open, setOpen }: { open: boolean; setOpen: (o: boolean) => v
               concepts
             </button>
             <button className="a-btn" onClick={() => (dispatch({ type: 'onboarding', open: true }), close())}>
-              intro
+              welcome
             </button>
           </p>
           <p className="a-pop-actions">

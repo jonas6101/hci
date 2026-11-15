@@ -93,9 +93,10 @@ function loadSettings(): Settings {
   }
 }
 
+/** The welcome is the front door: shown once per visit (browser session), not once ever. */
 function hasOnboarded() {
   try {
-    return localStorage.getItem(ONBOARD_KEY) === '1';
+    return sessionStorage.getItem(ONBOARD_KEY) === '1';
   } catch {
     return false;
   }
@@ -351,7 +352,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const finishOnboarding = useCallback(() => {
     try {
-      localStorage.setItem(ONBOARD_KEY, '1');
+      sessionStorage.setItem(ONBOARD_KEY, '1');
     } catch {
       /* ignore */
     }
